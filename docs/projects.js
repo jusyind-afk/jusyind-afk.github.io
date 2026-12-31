@@ -31,7 +31,7 @@ function artwork(i) {
   switch(i) {
     case 0: // Parallel request traces, with the longest calls highlighted.
       drawing = repeat(16, j => {
-        const x = 48 + j*27, y = 28+j*13, width = 35+(j*47)%140;
+        const x = 48 + j*27, y = 28+j*13, width = 35+(j*53)%140;
         return `<path d="M${x} ${y}h${width}" stroke="${width>140?accent:ink}" stroke-width="7" stroke-linecap="round"/>` + dot(x+width+14,y,3,ink);
       });
       break;
