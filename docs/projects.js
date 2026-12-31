@@ -1,11 +1,11 @@
 // Each link is a stable, shareable view. No remote API or runtime dependencies.
 const works = [
   ['flowpilot', 'FlowPilot', 'Visual workflows', '可视化工作流', 'React · TypeScript · FastAPI',
-    'Route a request down two branches, inspect each step and merge the results. The online editor runs a mock model. The Python service adds live events and version history.',
-    '连接节点、设置分支，逐步检查输出。在线版用模拟模型演示执行过程，本地 Python 服务支持实时事件和版本管理。'],
+    'Run a search across sample documents, inspect step timings and compare revisions. The online editor simulates model calls. The Python service can search a local RAGForge library.',
+    '运行知识检索，逐步查看耗时并比较工作流版本。在线版模拟模型调用，本机服务可以检索 RAGForge 文档库。'],
   ['ragforge', 'RAGForge', 'Hybrid retrieval', '混合检索', 'Python · BM25 · RRF',
-    'Search a bilingual help center. Move the ranking weight to see why two methods disagree, then check the original lines behind each result.',
-    '检索中英文帮助文档，调节权重，观察两种算法的排名差异，并查看命中段落的原文和行号。'],
+    'Ask when a reset link expires and check the cited passage. The demo extracts lines from text in your tab. Run locally to search PDF and Word documents.',
+    '询问密码重置链接何时过期，点击引用核对原文。在线版在当前标签页抽取文本，本机服务还支持文字型 PDF 和 DOCX。'],
   ['tracedock', 'TraceDock', 'LLM observability', '模型调用监测', 'Python · FastAPI · SQLite',
     'Which requests account for most of a model bill? Explore cost and latency on sample data, then run the collector locally to record usage without storing prompts.',
     '哪些请求花费最高？在样例数据上对照费用和延迟，或在本机运行采集器，记录用量而不保存提示词。'],
@@ -21,6 +21,9 @@ const works = [
   ['ragcheck-local', 'RagCheck', 'Retrieval evaluation', '检索评测', 'Python · BM25 · JSONL',
     'Compare two retrieval methods on labeled English and Chinese queries. Inspect misses to distinguish poor ordering from a complete vocabulary mismatch.',
     '用中英文标注查询比较两种检索方法。逐条检查未命中的文档，区分排名靠后与完全没有共同词元。'],
+  ['dataforge', 'DataForge', 'Classification experiments', '分类实验', 'Python · pandas · scikit-learn',
+    'Do stable measurements give away a subject’s identity? Compare six synthetic holdouts, inspect the errors and train on a CSV locally.',
+    '稳定的测量值会不会泄露对象身份？对比六组合成数据实验，查看误判，也可以在本机用 CSV 训练模型。'],
   ['splitprobe', 'SplitProbe', 'Data leakage audit', '数据泄漏检测', 'Python · 1-NN · CSV',
     'Can a model guess random labels? Hold the test subjects fixed and switch the training population to see how subject overlap can inflate accuracy on synthetic data.',
     '模型为什么能猜中随机标签？在合成数据上固定测试对象、替换训练人群，观察人员重叠怎样使准确率虚高。']
@@ -31,7 +34,7 @@ function artwork(i) {
   const [paper, ink, accent] = [
     ['#162554','#a2e2f0','#ff9573'], ['#154446','#51d4b4','#ff9163'],
     ['#142955','#91dedc','#ff936c'], ['#d7ede6','#1b5680','#eb623a'], ['#ffd6b3','#612e61','#fb6545'],
-    ['#342a66','#b4c0ff','#ffda74'], ['#dfdcfa','#45289b','#e85940'], ['#0f494a','#86ddbb','#ffc697']
+    ['#342a66','#b4c0ff','#ffda74'], ['#dfdcfa','#45289b','#e85940'], ['#192d46','#81dfc6','#ffae77'], ['#0f494a','#86ddbb','#ffc697']
   ][i];
   const dot = (x,y,r,c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
   let drawing;
@@ -64,6 +67,9 @@ function artwork(i) {
       drawing = [2,4,0,3,1].map((rank,j) => `<path d="M75 ${48+40*j}C340 ${48+40*j} 340 ${48+40*rank} 605 ${48+40*rank}" stroke="${rank===0?accent:ink}" stroke-width="${rank===0?10:4}" fill="none"/>`+dot(75,48+40*j,9,ink)+dot(605,48+40*rank,9,ink)).join('');
       break;
     case 5:
+      drawing = repeat(6,j=>`<path d="M${75+96*j} 212v-${[162,94,173,102,156,73][j]}" stroke="${j%2?accent:ink}" stroke-width="48"/>`);
+      break;
+    case 6:
       drawing = repeat(120, j => dot(49+30*(j%20)+(j%20>=10?16:0),48+32*Math.floor(j/20),8,j%20>=10&&Math.sin(j*9)>0?accent:ink));
   }
   return `<svg viewBox="0 0 680 252" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">${dot(10,10,1.1,ink)}</pattern></defs><rect width="680" height="252" fill="${paper}"/><rect width="680" height="252" fill="url(#grid)" opacity=".23"/>${drawing}</svg>`;
@@ -98,8 +104,9 @@ function showProject() {
   $('category').textContent = tech;
   $('title').textContent = title;
   $('description').textContent = zh?zhDescription:enDescription;
-  const live = ['flowpilot','ragforge','tracedock','neural-lab','repo-canvas'].includes(repo);
+  const live = ['flowpilot','ragforge','dataforge','tracedock','neural-lab','repo-canvas'].includes(repo);
   $('try').href = live ? `https://jusyind-afk.github.io/${repo}/` : `${url}/blob/main/README${zh?'.zh-CN':''}.md`;
+  if (repo==='ragforge') $('try').href += 'knowledge.html';
   $('try').textContent = live ? (zh?'在线体验 ↗':'Open demo ↗') : (zh?'查看用法 ↗':'Read the guide ↗');
   $('code').href = url;
   $('code').textContent = zh?'项目源码 ↗':'Source code ↗';

@@ -2,7 +2,7 @@
 
 [打开中文作品集](https://jusyind-afk.github.io/#zh/tracedock) · [English](README.md)
 
-八个开源项目的双语索引。选择项目后，可以查看原创 SVG 插图、它要解决的问题，以及在线演示或使用指南。插图用于解释概念，不是性能实测结果。[实验笔记](https://jusyind-afk.github.io/blog/#zh) 收录三篇可复现的代码讲解。
+九个开源项目的双语索引。选择项目后，可以查看原创 SVG 插图、它要解决的问题，以及在线演示或使用指南。插图用于解释概念，不是性能实测结果。[实验笔记](https://jusyind-afk.github.io/blog/#zh) 收录四篇可复现的代码讲解。
 
 直接打开 `docs/index.html`，也可以执行 `python -m http.server 8080 --directory docs --bind 127.0.0.1`。不需要密钥、统计脚本或构建工具。GitHub Pages 使用 `main` 分支的 `/docs` 目录。
 

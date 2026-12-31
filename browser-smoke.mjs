@@ -11,8 +11,8 @@ try {
   for (const width of [1360, 375]) {
     await page.setViewportSize({width, height: 850});
     const nav = page.locator('nav a');
-    assert.equal(await nav.count(), 8);
-    for (let i=0; i<8; ++i) {
+    assert.equal(await nav.count(), 9);
+    for (let i=0; i<9; ++i) {
       await nav.nth(i).click();
       await nav.nth(i).and(page.locator('[aria-current]')).waitFor();
       assert.ok((await nav.nth(i).innerText()).includes(await page.locator('h2').innerText()));
@@ -26,8 +26,8 @@ try {
   }
   await page.click('#notes');
   await page.locator('.story').first().waitFor();
-  assert.equal(await page.locator('.story').count(), 3);
-  for(const slug of ['leasequeue','ragcheck','splitprobe']) {
+  assert.equal(await page.locator('.story').count(), 4);
+  for(const slug of ['dataforge','leasequeue','ragcheck','splitprobe']) {
     await page.goto(`http://127.0.0.1:8100/blog/${slug}.html#zh`);
     await page.locator('html[lang^=zh]').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

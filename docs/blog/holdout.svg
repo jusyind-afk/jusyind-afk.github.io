@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260">
+  <rect width="420" height="260" fill="#192d46"/>
+  <g font-family="monospace" font-size="14" fill="white">
+    <text x="32" y="38">MACRO F1 · RANDOM FOREST</text>
+    <text x="32" y="80">5 inputs</text><text x="32" y="170">2 inputs</text>
+    <text x="318" y="104">.9643</text><text x="318" y="130">.5490</text>
+    <text x="318" y="194">.5353</text><text x="318" y="220">.5184</text>
+  </g>
+  <path stroke="#81dfc6" stroke-width="16" d="M32 99h260.36M32 189h144.53"/>
+  <path stroke="#ffae77" stroke-width="16" d="M32 125h148.23M32 215h139.97"/>
+</svg>

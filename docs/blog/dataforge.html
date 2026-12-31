@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="删掉编号，随机森林还能认出人吗？ · 实验笔记">Can a forest recognize a person without an ID? · Field notes</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="notes.css">
+  <script src="notes.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../#en/dataforge" data-local="/dataforge"><img width="38" height="38" src="../mark.svg" alt="">jusyind-afk</a>
+    <a href="./" data-local><span class="en">Field notes</span><span class="zh">实验笔记</span></a>
+    <a id="language" href="#zh" lang="zh-CN">中文</a>
+  </header>
+  <main class="note"><article>
+    <div class="meta">DataForge · scikit-learn</div>
+    <h1><span class="en">Can a forest recognize a person without an ID?</span><span class="zh">删掉编号，随机森林还能认出人吗？</span></h1>
+    <p class="en lede">Open <a href="../dataforge/">DataForge</a> at seed 42. The random forest gets 233 of 240 test rows right. Before celebrating, look at the number above the confusion matrix: 108 subjects appear on both sides of the split.</p>
+    <p class="zh lede">打开 <a href="../dataforge/">DataForge</a>，保留种子 42。随机森林在 240 条测试记录中猜对了 233 条。先别急着庆祝，看看混淆矩阵上方的数字：有 108 个人同时出现在训练集和测试集。</p>
+    <h2 class="en">What counts as new?</h2><h2 class="zh">怎样才算没见过？</h2>
+    <p class="en">The generator creates 120 fictional subjects with eight visits each. A subject’s label stays fixed. Imagine seeing almost the same three measurements at each visit. A tree can isolate that small region of feature space without ever seeing a name. For a new visit from a familiar person, that can be useful. For a new person, it can be misleading.</p>
+    <p class="zh">生成器为 120 个虚构对象各生成 8 次记录，每个人的标签保持不变。假设每次测出的三个数几乎一样，决策树就可能把这组数值所在的小区域单独圈出来，根本不需要姓名。预测老用户的下一次记录时，这可能有用；要预测新用户，就容易高估效果。</p>
+    <p class="en">Click <strong>View group-disjoint split</strong>. All eight visits now stay together. With zero shared subjects, macro-F1 falls from 0.9699 to 0.5893. This metric averages the F1 of each class equally. It is not the percentage of correct rows.</p>
+    <p class="zh">点击 <strong>View group-disjoint split</strong>，同一个人的 8 次记录现在都在同一侧。重叠人数归零，宏平均 F1 从 0.9699 降到 0.5893。它是各类 F1 的等权平均，不是猜对的记录占比。</p>
+    <h2 class="en">Remove a possible shortcut</h2><h2 class="zh">去掉一条可能的捷径</h2>
+    <p class="en">In a Python 3.11 virtual environment inside the <a href="https://github.com/jusyind-afk/dataforge">checkout</a>, run the comparison. It drops baseline, rhythm and amplitude together, keeps response and site, and repeats both splits for seeds 42, 7 and 91. Below are just the forest means.</p>
+    <p class="zh">在 <a href="https://github.com/jusyind-afk/dataforge">DataForge 仓库</a>根目录的 Python 3.11 虚拟环境中运行下列命令。脚本一起去掉 baseline、rhythm 和 amplitude，只保留 response 和 site；再用种子 42、7、91 重做两种划分。下方仅摘录随机森林的均值。</p>
+    <figure><figcaption class="bar">Python 3.11</figcaption>
+      <pre><code>python -m pip install -r requirements.txt
+python compare.py</code></pre>
+      <samp>Inputs           Row     Group   Gap
+All five         0.9643  0.5490  0.4153
+Response + site  0.5353  0.5184  0.0169</samp>
+    </figure>
+    <p class="en">The gap nearly disappears for the wrong reason if the goal was better predictions: the row score collapses and the group score also gets slightly worse. The experiment is consistent with a shortcut, not proof of what any individual tree learned. The split changes the test set, and three seeds on one synthetic table cannot establish a real-world effect.</p>
+    <p class="zh">如果目标是预测得更好，差距收窄并不是好消息：按行划分的分数大幅下降，按人划分的分数也略降。结果符合模型可能走捷径的解释，但不能证明某棵树具体学到了什么。改变划分也换了测试样本，一张合成表、三个种子不足以推断真实业务效果。</p>
+    <p class="en">Next, remove just one measurement at a time. Before running the code, write down which score you expect to move. If the other two measurements still identify subjects, is one column enough?</p>
+    <p class="zh">下一步，每次只去掉一列。先写下你预计会变化的分数，再运行代码。如果剩下两列也足以识别同一个人，只去掉一列够吗？</p>
+  </article></main>
+  <footer><a href="./" data-local>← <span class="en">All notes</span><span class="zh">全部笔记</span></a><a href="https://github.com/jusyind-afk/dataforge/blob/main/compare.py">Python ↗</a></footer>
+</body>
+</html>
