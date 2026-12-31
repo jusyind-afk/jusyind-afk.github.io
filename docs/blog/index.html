@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Short Python experiments on queue ownership, ranking metrics and train/test leakage, with runnable examples in English and Chinese.">
+  <title data-zh="实验笔记 · jusyind-afk">Field notes · jusyind-afk</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="notes.css">
+  <script src="notes.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" data-local="/tracedock"><img width="38" height="38" src="../mark.svg" alt="">jusyind-afk</a>
+    <a href="../" data-local="/tracedock"><span class="en">Projects</span><span class="zh">项目</span></a>
+    <a id="language" href="#zh" lang="zh-CN">中文</a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1><span class="en">Field notes.</span><span class="zh">实验笔记。</span></h1>
+      <p class="en">Three Python experiments you can run locally. Each starts with a question and ends with a result you can check by hand.</p>
+      <p class="zh">三个能在本地跑通的 Python 小实验。每篇从一个问题出发，最后的结果都能手算或对照数据核实。</p>
+    </div>
+    <div class="library">
+      <a class="story" data-local href="leasequeue.html">
+        <img class="plate" src="lease.svg" width="420" height="260" alt="">
+        <div>
+          <div class="meta">LeaseQueue · SQLite <b aria-hidden="true">→</b></div>
+          <h2><span class="en">Who owns a job when its lease expires?</span><span class="zh">租约到期时，任务归谁？</span></h2>
+          <p class="en">Move a clock forward ten seconds and watch a worker lose the right to mark a job done.</p>
+          <p class="zh">把时钟往前拨十秒，看看为什么先领到任务的进程反而不能确认完成。</p>
+        </div>
+      </a>
+      <a class="story" data-local href="ragcheck.html">
+        <img class="plate" src="rank.svg" width="420" height="260" alt="">
+        <div>
+          <div class="meta"><span>RagCheck · <span class="en">Retrieval</span><span class="zh">检索</span></span> <b aria-hidden="true">→</b></div>
+          <h2><span class="en">What does recall miss?</span><span class="zh">召回率看不出什么？</span></h2>
+          <p class="en">Swap the first two search results. Recall stays at 50%, but now the reader has to scan past a miss.</p>
+          <p class="zh">把前两条搜索结果对调。召回率还是 50%，但读者得看到第二条才能找到有用的文档。</p>
+        </div>
+      </a>
+      <a class="story" data-local href="splitprobe.html">
+        <img class="plate" src="split.svg" width="420" height="260" alt="">
+        <div>
+          <div class="meta">SplitProbe · CSV <b aria-hidden="true">→</b></div>
+          <h2><span class="en">Three warnings, two suspect rows</span><span class="zh">三条警告，为什么只标了两行？</span></h2>
+          <p class="en">Trace the matches across two tiny CSV files to see how a test record can fail two checks at once.</p>
+          <p class="zh">对照两份只有几行的 CSV，找出同一条测试记录同时触发两项检查的原因。</p>
+        </div>
+      </a>
+    </div>
+  </main>
+  <footer><a href="../" data-local="/tracedock">← <span class="en">All projects</span><span class="zh">全部项目</span></a><a href="https://github.com/jusyind-afk">GitHub ↗</a></footer>
+</body>
+</html>

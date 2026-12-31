@@ -1,5 +1,11 @@
 // Each link is a stable, shareable view. No remote API or runtime dependencies.
 const works = [
+  ['flowpilot', 'FlowPilot', 'Visual workflows', '可视化工作流', 'React · TypeScript · FastAPI',
+    'Route a request down two branches, inspect each step and merge the results. The online editor runs a mock model. The Python service adds live events and version history.',
+    '连接节点、设置分支，逐步检查输出。在线版用模拟模型演示执行过程，本地 Python 服务支持实时事件和版本管理。'],
+  ['ragforge', 'RAGForge', 'Hybrid retrieval', '混合检索', 'Python · BM25 · RRF',
+    'Search a bilingual help center. Move the ranking weight to see why two methods disagree, then check the original lines behind each result.',
+    '检索中英文帮助文档，调节权重，观察两种算法的排名差异，并查看命中段落的原文和行号。'],
   ['tracedock', 'TraceDock', 'LLM observability', '模型调用监测', 'Python · FastAPI · SQLite',
     'Which requests account for most of a model bill? Explore cost and latency on sample data, then run the collector locally to record usage without storing prompts.',
     '哪些请求花费最高？在样例数据上对照费用和延迟，或在本机运行采集器，记录用量而不保存提示词。'],
@@ -23,12 +29,21 @@ const works = [
 function artwork(i) {
   const repeat = (n, draw) => Array.from({length:n}, (_, j) => draw(j)).join('');
   const [paper, ink, accent] = [
+    ['#162554','#a2e2f0','#ff9573'], ['#154446','#51d4b4','#ff9163'],
     ['#142955','#91dedc','#ff936c'], ['#d7ede6','#1b5680','#eb623a'], ['#ffd6b3','#612e61','#fb6545'],
     ['#342a66','#b4c0ff','#ffda74'], ['#dfdcfa','#45289b','#e85940'], ['#0f494a','#86ddbb','#ffc697']
   ][i];
   const dot = (x,y,r,c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
   let drawing;
-  switch(i) {
+  switch(i-2) {
+    case -2:
+      drawing = `<path d="M65 126H185C270 126 245 54 335 54S400 126 495 126H615M185 126C270 126 245 198 335 198S400 126 495 126" stroke="${ink}" fill="none" stroke-width="5"/>`+
+        [[65,126],[185,126],[335,54],[335,198],[495,126],[615,126]].map(([x,y],j)=>
+          `<rect x="${x-26}" y="${y-21}" width="52" height="42" rx="9" fill="${paper}" stroke="${j===3?accent:ink}" stroke-width="4"/>`+dot(x,y,7,j===3?accent:ink)).join('');
+      break;
+    case -1:
+      drawing = repeat(5,j=>`<path d="M60 ${42+j*42}h${350-j*52}" stroke="${ink}" stroke-width="20"/><path d="M${410-j*52} ${42+j*42}h${200+j*21}" stroke="${accent}" stroke-width="20"/>`);
+      break;
     case 0: // Parallel request traces, with the longest calls highlighted.
       drawing = repeat(16, j => {
         const x = 48 + j*27, y = 28+j*13, width = 35+(j*53)%140;
@@ -68,6 +83,8 @@ function showProject() {
   $('language').href = `#${zh?'en':'zh'}/${repo}`;
   $('language').lang = zh ? 'en' : 'zh-CN';
   $('language').textContent = zh ? 'English' : '中文';
+  $('notes').textContent = zh ? '实验笔记' : 'Field notes';
+  $('notes').href = zh ? 'blog/#zh' : 'blog/';
   $('list').setAttribute('aria-label',zh?'项目':'Projects');
   if (!$('list').children.length) works.forEach(() => $('list').appendChild(document.createElement('a')));
   works.forEach((p,i) => {
@@ -77,12 +94,13 @@ function showProject() {
     link.innerHTML = `<span>0${i+1}</span><b>${p[1]}<small>${p[zh?3:2]}</small></b>`;
   });
   $('plate').innerHTML = artwork(current);
-  $('number').textContent = `0${current+1} / 06`;
+  $('number').textContent = `0${current+1} / ${String(works.length).padStart(2,'0')}`;
   $('category').textContent = tech;
   $('title').textContent = title;
   $('description').textContent = zh?zhDescription:enDescription;
-  $('try').href = current<3 ? `https://jusyind-afk.github.io/${repo}/` : `${url}/blob/main/README${zh?'.zh-CN':''}.md`;
-  $('try').textContent = current<3 ? (zh?'在线体验 ↗':'Open demo ↗') : (zh?'查看用法 ↗':'Read the guide ↗');
+  const live = ['flowpilot','ragforge','tracedock','neural-lab','repo-canvas'].includes(repo);
+  $('try').href = live ? `https://jusyind-afk.github.io/${repo}/` : `${url}/blob/main/README${zh?'.zh-CN':''}.md`;
+  $('try').textContent = live ? (zh?'在线体验 ↗':'Open demo ↗') : (zh?'查看用法 ↗':'Read the guide ↗');
   $('code').href = url;
   $('code').textContent = zh?'项目源码 ↗':'Source code ↗';
   $('source').textContent = zh?'网站源码 ↗':'Site source ↗';

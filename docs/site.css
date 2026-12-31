@@ -15,7 +15,7 @@ h1{font-size:clamp(44px,5.1vw,76px);max-width:10em}
 p{color:var(--sub);line-height:1.65}
 .intro p{max-width:410px;flex:0 1 38%}
 .work{display:grid;grid-template-columns:minmax(264px, 34fr) 62fr;gap:6%}
-nav a{padding:20px 13px;gap:16px;border-bottom:1px solid var(--rule);line-height:1.42}
+nav a{padding:12px 13px;gap:16px;border-bottom:1px solid var(--rule);line-height:1.42}
 nav a:first-child{border-top:1px solid var(--rule)}
 nav a span,.meta{font:13px var(--mono);color:var(--sub)}
 nav a b{font-size:clamp(18px,1.6vw,23px);letter-spacing:-.035em;font-weight:600}
@@ -41,4 +41,4 @@ footer{border-top:1px solid var(--rule);margin-top:54px;justify-content:space-be
   header{gap:1em;padding:17px 0}.brand{font-size:16px;gap:7px}.brand img{width:30px;height:30px}
   .meta{margin-top:20px;font-size:12px}section p{font-size:16px}.actions{gap:15px;font-size:14px}
 }
-@media(max-width:370px){nav{grid-template-columns:1fr 1fr}header{font-size:12px}#try{padding:11px}}
+@media(max-width:500px){nav{grid-template-columns:1fr 1fr}header{font-size:12px;gap:.75em;flex-wrap:wrap}.brand{font-size:14px}.brand img{width:24px;height:24px}#try{padding:11px}}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Calculate recall, reciprocal rank and nDCG for two tiny search rankings, then check the arithmetic with RagCheck.">
+  <title data-zh="召回率看不出什么？ · 实验笔记">What does recall miss? · Field notes</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="notes.css">
+  <script src="notes.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" data-local="/ragcheck-local"><img width="38" height="38" src="../mark.svg" alt="">jusyind-afk</a>
+    <a href="./" data-local><span class="en">Field notes</span><span class="zh">实验笔记</span></a>
+    <a id="language" href="#zh" lang="zh-CN">中文</a>
+  </header>
+  <main class="note">
+    <article>
+      <div class="meta">RagCheck · Python</div>
+      <h1><span class="en">What does recall miss?</span><span class="zh">召回率看不出什么？</span></h1>
+      <p class="en lede">A search box shows two results before you have to scroll. Would you rather see a useful document first or second? Recall gives both screens the same score.</p>
+      <p class="zh lede">搜索页面一屏只能看两条结果。有用的文档放第一条还是第二条好？只看召回率，这两种排法得分一样。</p>
+      <h2 class="en">Score just one query</h2>
+      <h2 class="zh">只算一个查询</h2>
+      <p class="en">Suppose A and B answer the question and X doesn’t. This judgment is our reference set, called <code>gold</code>. The cutoff <code>k = 2</code> means we score only the first two results. Keep the same documents and swap A with X.</p>
+      <p class="zh">假设 A 和 B 能回答问题，X 不相关。我们把标注为相关的文档放进集合 <code>gold</code>。截断位置 <code>k = 2</code> 表示只评估前两条结果。文档不变，只把 A 和 X 对调。</p>
+      <p class="en">Download <a href="https://github.com/jusyind-afk/ragcheck-local">RagCheck</a> with Code → Download ZIP and extract it. Save this as <code>rank.py</code> in the folder containing the <code>ragcheck</code> directory. Open a terminal there. Python 3.11 is enough.</p>
+      <p class="zh">在 <a href="https://github.com/jusyind-afk/ragcheck-local">RagCheck</a> 页面选择 Code → Download ZIP，解压。将下面的代码存成 <code>rank.py</code>，与 <code>ragcheck</code> 文件夹并列，在这里打开终端。只需 Python 3.11。</p>
+      <figure>
+        <figcaption class="bar">rank.py</figcaption>
+        <pre><code>from ragcheck.evaluation import metrics
+
+gold = ['A', 'B']
+first = ['A', 'X', 'B']
+second = ['X', 'A', 'B']
+print(metrics(first, gold, 2))
+print(metrics(second, gold, 2))</code></pre>
+      </figure>
+      <figure>
+        <figcaption class="bar"><span class="en">Terminal</span><span class="zh">终端</span></figcaption>
+        <pre><code>python -B rank.py</code></pre>
+        <samp>{'recall': 0.5, 'rr': 1.0, 'ndcg': 0.6131471927654584}
+{'recall': 0.5, 'rr': 0.5, 'ndcg': 0.38685280723454163}</samp>
+      </figure>
+      <h2 class="en">Check the numbers by hand</h2>
+      <h2 class="zh">手算核对三个指标</h2>
+      <p class="en"><strong>Recall@2</strong> asks how many relevant documents we found out of all relevant documents. Both lists show A and hide B. That’s 1 out of 2. The denominator is two because there are two relevant documents, not because the screen has two slots.</p>
+      <p class="zh"><strong>Recall@2（召回率）</strong>看的是所有相关文档里找到了多少。两次都能看到 A，看不到 B，因此都是 1/2。分母是 2，因为相关文档有两篇，跟屏幕能放两条无关。</p>
+      <p class="en"><strong>Reciprocal rank (RR)</strong> looks only at the first hit. Divide 1 by its position: A at rank 1 earns 1, A at rank 2 earns ½. If no hit makes the cutoff, RR is zero. Average RR across queries to get MRR.</p>
+      <p class="zh"><strong>倒数排名（RR）</strong>只看第一篇相关文档。用 1 除以它的名次：A 排第一得 1，排第二得 ½。截断范围内没有命中就得 0。多个查询的 RR 取平均才是 MRR。</p>
+      <p class="en"><strong>nDCG</strong> gives credit for every hit, with less credit further down. Here a hit at rank <code>r</code> earns <code>1 / log₂(r + 1)</code>. The first two slots are worth 1 and about 0.631. The best possible list puts A and B there, earning 1.631. Divide the actual credit by that ideal: 1 / 1.631 ≈ 0.613, or 0.631 / 1.631 ≈ 0.387.</p>
+      <p class="zh"><strong>nDCG（归一化折损累计增益）</strong>给每次命中计分，越靠后分越少。这里第 <code>r</code> 名命中得 <code>1 / log₂(r + 1)</code> 分，前两名分别值 1 和约 0.631 分。理想情况下 A、B 占满前两名，合计 1.631 分。用实际得分除以理想得分：1 / 1.631 ≈ 0.613，或者 0.631 / 1.631 ≈ 0.387。</p>
+      <h2 class="en">Change the screen size</h2>
+      <h2 class="zh">换一块大小不同的屏幕</h2>
+      <p class="en">Replace the two print lines with the following and run the same command again. Keep the second ranking fixed so that only the cutoff changes.</p>
+      <p class="zh">把最后两行打印语句换成下面的代码，再运行同一条命令。固定第二种排序，只改变截断位置。</p>
+      <figure>
+        <figcaption class="bar">rank.py</figcaption>
+        <pre><code>print(metrics(second, gold, 1))
+print(metrics(second, gold, 3))</code></pre>
+        <samp>{'recall': 0.0, 'rr': 0.0, 'ndcg': 0.0}
+{'recall': 1.0, 'rr': 0.5, 'ndcg': 0.6934264036172708}</samp>
+      </figure>
+      <p class="en">One slot shows only X. Three slots recover both answers, yet RR is still ½ because A hasn’t moved. If a downstream model can read only two passages, report scores at two. A perfect recall score at three would hide the missing passage.</p>
+      <p class="zh">只看一条时，眼前只有 X。放宽到三条时，两篇答案都找到了，但 A 仍排第二，RR 还是 ½。如果下游模型只能读两段，就该报告前两条的得分。用前三条的满分召回率，会掩盖模型实际少读了一段的事实。</p>
+    </article>
+    <aside>
+      <img class="plate" src="rank.svg" width="420" height="260" alt="">
+      <p class="en">The cutoff falls after rank 2. Only A counts as a hit on either side of the swap.</p>
+      <p class="zh">虚线标出前两名的边界。交换前后，只有 A 算作命中。</p>
+      <a href="https://github.com/jusyind-afk/ragcheck-local/blob/main/ragcheck/evaluation.py"><span class="en">Read the scoring function</span><span class="zh">查看计分函数</span> ↗</a>
+    </aside>
+  </main>
+  <footer><a href="./" data-local>← <span class="en">All notes</span><span class="zh">全部笔记</span></a><a href="splitprobe.html" data-local>SplitProbe →</a></footer>
+</body>
+</html>

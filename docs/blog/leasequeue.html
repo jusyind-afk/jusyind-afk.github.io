@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Simulate a failed worker in SQLite and reproduce the exact instant a LeaseQueue token stops working.">
+  <title data-zh="租约到期时，任务归谁？ · 实验笔记">Who owns a job when its lease expires? · Field notes</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="notes.css">
+  <script src="notes.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" data-local="/leasequeue"><img width="38" height="38" src="../mark.svg" alt="">jusyind-afk</a>
+    <a href="./" data-local><span class="en">Field notes</span><span class="zh">实验笔记</span></a>
+    <a id="language" href="#zh" lang="zh-CN">中文</a>
+  </header>
+  <main class="note">
+    <article>
+      <div class="meta">LeaseQueue · SQLite</div>
+      <h1><span class="en">Who owns a job when its lease expires?</span><span class="zh">租约到期时，任务归谁？</span></h1>
+      <p class="en lede">Worker A picks up invoice 42, then goes silent. Worker B takes over. When A comes back and says “done,” should the queue believe it?</p>
+      <p class="zh lede">进程 A 领走了处理 42 号发票的任务，随后失联。B 接手后，A 又回来报告“已完成”。队列该接受这条消息吗？</p>
+      <h2 class="en">Run both workers in one process</h2>
+      <h2 class="zh">在一个进程里模拟两个执行者</h2>
+      <p class="en">A lease gives one worker a limited time to finish a job. An acknowledgment (ACK) tells the queue to mark it done. Download <a href="https://github.com/jusyind-afk/leasequeue">LeaseQueue</a> via Code → Download ZIP, extract it and open a terminal in the folder containing <code>demo.py</code>. Use Python 3.11; no packages to install.</p>
+      <p class="zh">租约让一个执行者在限定时间内处理任务。确认消息（ACK）用来通知队列把任务标为完成。在 <a href="https://github.com/jusyind-afk/leasequeue">LeaseQueue</a> 页面选择 Code → Download ZIP，解压后在含有 <code>demo.py</code> 的目录打开终端。使用 Python 3.11，无需安装第三方包。</p>
+      <figure>
+        <figcaption class="bar"><span class="en">Terminal</span><span class="zh">终端</span></figcaption>
+        <pre><code>python -B demo.py</code></pre>
+        <samp>A stopped responding after claiming {'invoice': 42}
+B recovered job 1 on attempt 2
+A's late ACK rejected: no matching live lease for job 1
+After B's ACK: {'queued': 0, 'leased': 0, 'done': 1, 'dead': 0}</samp>
+      </figure>
+      <p class="en">Invoice 42 is the payload. Job 1 is the queue’s record for that payload. Two queue objects share a temporary SQLite file and read the same clock. The demo advances that clock from 1000 to 1010 instead of sleeping or killing a real process.</p>
+      <p class="zh">42 是发票号，1 才是队列分配的任务编号。两个队列对象共用一个临时 SQLite 文件，也读取同一个时钟。示例把时间从 1000 直接调到 1010，不必真等十秒，也不用终止进程。</p>
+      <h2 class="en">Try one second earlier</h2>
+      <h2 class="zh">提前一秒试试</h2>
+      <p class="en">Save this as <code>boundary.py</code> beside the demo. Passing a function as the clock lets each operation read the current value of <code>t</code>. The second claim at 1009 tests whether another worker could take the job early.</p>
+      <p class="zh">在示例旁新建 <code>boundary.py</code>，写入下面的代码。传给队列的时钟是一个函数，每次操作都能读到 <code>t</code> 的最新值。我们先在 1009 尝试领取，看看能否提前接手。</p>
+      <figure>
+        <figcaption class="bar">boundary.py</figcaption>
+        <pre><code>from leasequeue import Queue
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory(dir='.') as folder:
+    t = 1000
+    q = Queue(folder + '/q.db', clock=lambda: t)
+    q.enqueue(42)
+    a = q.claim(lease=10)
+    t = 1009
+    print(q.claim())
+    t = 1010
+    b = q.claim()
+    print(a.id == b.id, a.token == b.token)</code></pre>
+      </figure>
+      <figure>
+        <figcaption class="bar"><span class="en">Terminal</span><span class="zh">终端</span></figcaption>
+        <pre><code>python -B boundary.py</code></pre>
+        <samp>None
+True False</samp>
+      </figure>
+      <p class="en"><code>None</code> means nothing was available at 1009. At 1010 the ID matches, but the token changes. In <code>_owned</code>, the queue requires both a matching token and <code>expires_at &gt; now</code>. Equality fails that test even before B arrives. A new claim recovers the expired job if attempts remain and issues a fresh token.</p>
+      <p class="zh"><code>None</code> 表示 1009 时没有可领的任务。到了 1010，任务编号没变，令牌却换了。<code>_owned</code> 要求令牌匹配，且 <code>expires_at &gt; now</code>。两者相等时，即使 B 还没来，A 的确认也已经无效。只要还有重试次数，下一次领取就能回收过期任务，发放新令牌。</p>
+      <h2 class="en">What the token can’t undo</h2>
+      <h2 class="zh">令牌管不到的事</h2>
+      <p class="en">A could have sent the invoice before losing its lease. Rejecting A’s ACK won’t recall that email. If the sending service supports an idempotency key, pass the same key, such as <code>invoice:42</code>, on every attempt. The queue’s own enqueue key only prevents duplicate submissions to the queue.</p>
+      <p class="zh">A 可能在失去租约前就发出了发票。拒绝确认并不能撤回邮件。如果发送服务支持幂等键，每次重试都传同一个值，比如 <code>invoice:42</code>，让服务识别重复请求。队列入队时用的键只负责避免重复入队。</p>
+    </article>
+    <aside>
+      <img class="plate" src="lease.svg" width="420" height="260" alt="">
+      <p class="en">A’s ten seconds end at 1010. The dashed line shows a late ACK, not an extension of A’s lease.</p>
+      <p class="zh">A 的十秒租约到 1010 截止。横向虚线是迟到的确认，不是续租。</p>
+      <a href="https://github.com/jusyind-afk/leasequeue/blob/main/leasequeue/__init__.py"><span class="en">Read the queue code</span><span class="zh">查看队列实现</span> ↗</a>
+    </aside>
+  </main>
+  <footer><a href="./" data-local>← <span class="en">All notes</span><span class="zh">全部笔记</span></a><a href="ragcheck.html" data-local>RagCheck →</a></footer>
+</body>
+</html>

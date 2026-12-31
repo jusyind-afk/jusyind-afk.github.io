@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Read a SplitProbe train/test audit by hand. Trace three warnings back to two records across five CSV rows.">
+  <title data-zh="三条警告，为什么只标了两行？ · 实验笔记">Three warnings, two suspect rows · Field notes</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="notes.css">
+  <script src="notes.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" data-local="/splitprobe"><img width="38" height="38" src="../mark.svg" alt="">jusyind-afk</a>
+    <a href="./" data-local><span class="en">Field notes</span><span class="zh">实验笔记</span></a>
+    <a id="language" href="#zh" lang="zh-CN">中文</a>
+  </header>
+  <main class="note">
+    <article>
+      <div class="meta">SplitProbe · CSV</div>
+      <h1><span class="en">Three warnings, two suspect rows</span><span class="zh">三条警告，为什么只标了两行？</span></h1>
+      <p class="en lede">Suppose you want to predict tomorrow’s outcomes for people your model has never seen. How can you check that your test data really describes new people on later dates?</p>
+      <p class="zh lede">假设你要预测一批新用户明天的情况。怎么确认测试集里确实是训练时没见过的人，而且数据来自之后的日期？</p>
+      <h2 class="en">Start with a pair of measurements</h2>
+      <h2 class="zh">先比对两项测量值</h2>
+      <p class="en">The training set is what the model learns from. The test set is what you use to judge it. Information leaking across that boundary can make a familiar case look like a fresh prediction. We can check the boundary before training anything.</p>
+      <p class="zh">训练集供模型学习，测试集用来检验学得怎样。如果信息越过了这条边界，模型认出老样本也可能被当成成功预测了新样本。不用先训练模型，就能检查这条边界。</p>
+      <p class="en">Download <a href="https://github.com/jusyind-afk/splitprobe">SplitProbe</a> via Code → Download ZIP. Extract it and open a terminal in the folder containing <code>examples</code>. With Python 3.11, run this single line. No extra packages are required.</p>
+      <p class="zh">从 <a href="https://github.com/jusyind-afk/splitprobe">SplitProbe</a> 页面选择 Code → Download ZIP，解压后在包含 <code>examples</code> 的目录打开终端。用 Python 3.11 运行下面这一整行，不需要额外安装包。</p>
+      <figure>
+        <figcaption class="bar"><span class="en">Terminal</span><span class="zh">终端</span></figcaption>
+        <pre><code>python -B -m splitprobe audit examples/train.csv examples/test.csv --features pulse steps</code></pre>
+        <samp>Train: 2 | Test: 3 | Flagged test rows: 1
+  duplicate_features: 1 (train-&gt;test records: 1-&gt;1)</samp>
+      </figure>
+      <p class="en"><code>1-&gt;1</code> points from the first training record to the first test record. Skip the header when counting. In <a href="https://github.com/jusyind-afk/splitprobe/blob/main/examples/train.csv">train.csv</a>, A has a pulse of 72 and 4,300 steps. In <a href="https://github.com/jusyind-afk/splitprobe/blob/main/examples/test.csv">test.csv</a>, C has exactly the same pair. Their labels differ, but we deliberately left the label out: the model sees the measurements, not the answer.</p>
+      <p class="zh"><code>1-&gt;1</code> 从第一条训练记录指向第一条测试记录，计数不含表头。<a href="https://github.com/jusyind-afk/splitprobe/blob/main/examples/train.csv">train.csv</a> 里的 A 脉搏为 72，步数为 4300。<a href="https://github.com/jusyind-afk/splitprobe/blob/main/examples/test.csv">test.csv</a> 里的 C 也恰好是这两个数。两人的标签不同，但我们刻意不比标签，因为预测时模型看到的是测量值，答案并不在输入里。</p>
+      <h2 class="en">Ask who and when</h2>
+      <h2 class="zh">再看是谁、在哪一天</h2>
+      <p class="en">Now add the subject ID and the day as separate checks. Don’t put them in the feature list: that would require them to match along with pulse and steps.</p>
+      <p class="zh">现在把人员编号和日期分别设为独立检查项。不要直接追加到特征列表，否则只有人员、日期、脉搏、步数全相同才算特征匹配。</p>
+      <figure>
+        <figcaption class="bar"><span class="en">Terminal</span><span class="zh">终端</span></figcaption>
+        <pre><code>python -B -m splitprobe audit examples/train.csv examples/test.csv --features pulse steps --group subject --time day</code></pre>
+        <samp>Train: 2 | Test: 3 | Flagged test rows: 2
+  duplicate_features: 1 (train-&gt;test records: 1-&gt;1)
+  group_overlap: 1 (train-&gt;test records: 2-&gt;2)
+  temporal_violation: 1 (train-&gt;test records: 2-&gt;2)</samp>
+      </figure>
+      <p class="en">Both new lines point to <code>2-&gt;2</code>. B appears in both files, even though the measurements change from (84, 5700) to (85, 5900). B’s test date is May 3, 2025, the latest training date. The time check requires every test date to be strictly later than the latest date across all training subjects. A tie fails.</p>
+      <p class="zh">新增两行都指向 <code>2-&gt;2</code>。虽然测量值从 (84, 5700) 变成 (85, 5900)，但两份文件里的人都是 B。B 的测试日期是 2025 年 5 月 3 日，正好等于训练集的最后一天。时间检查要求每条测试记录都严格晚于整个训练集的最晚日期，同一天也不行。</p>
+      <p class="en">Count the test records, not the warnings: C triggers one, B triggers two, and D triggers none. That’s two flagged rows out of three. The scanner sets one flag per record and increments the total only after checking all the rules.</p>
+      <p class="zh">按测试记录数一遍：C 触发一项，B 触发两项，D 一项都没有。所以三条记录里只有两条被标记。扫描函数给每条记录设一个标志，等所有规则都查完才更新总数。</p>
+      <h2 class="en">Should you drop both rows?</h2>
+      <h2 class="zh">这两行都该删吗？</h2>
+      <p class="en">B violates the stated goal. Rebuild the split with disjoint subjects and a clear date cutoff, then rerun the audit. Check C’s origin before dropping it: two people can have the same pulse and step count. An exact match is a reason to investigate, not proof that someone copied a row.</p>
+      <p class="zh">B 不满足这次评估的目标。重新划分数据，让两边人员互不重叠，划清日期界线，再跑一次检查。至于 C，先核实数据来源：两个人完全可能有一样的脉搏和步数。特征相同值得追查，却不足以证明有人复制了一行。</p>
+    </article>
+    <aside>
+      <img class="plate" src="split.svg" width="420" height="260" alt="">
+      <p class="en">Each line is one warning. Two lines land on B, so counting lines overstates the number of affected records.</p>
+      <p class="zh">每条线代表一次警告。两条线都落在 B 上，直接数线会高估受影响的记录数。</p>
+      <a href="https://github.com/jusyind-afk/splitprobe/blob/main/splitprobe/audit.py"><span class="en">Read the audit code</span><span class="zh">查看检查逻辑</span> ↗</a>
+    </aside>
+  </main>
+  <footer><a href="./" data-local>← <span class="en">All notes</span><span class="zh">全部笔记</span></a><a href="leasequeue.html" data-local>LeaseQueue →</a></footer>
+</body>
+</html>
