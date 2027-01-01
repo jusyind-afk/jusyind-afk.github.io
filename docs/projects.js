@@ -1,14 +1,14 @@
 // Each link is a stable, shareable view. No remote API or runtime dependencies.
 const works = [
   ['flowpilot', 'FlowPilot', 'Visual workflows', '可视化工作流', 'React · TypeScript · FastAPI',
-    'Run a search across sample documents, inspect step timings and compare revisions. The online editor simulates model calls. The Python service can search a local RAGForge library.',
-    '运行知识检索，逐步查看耗时并比较工作流版本。在线版模拟模型调用，本机服务可以检索 RAGForge 文档库。'],
+    'Trace a search through a visual workflow. The browser simulates model calls. Run locally to queue work, close the tab and inspect the result after a worker restart.',
+    '在画布上追踪一次知识检索。网页模拟模型调用。本机版可以提交后台任务，关掉网页，重启执行器后回来查看结果。'],
   ['ragforge', 'RAGForge', 'Hybrid retrieval', '混合检索', 'Python · BM25 · RRF',
-    'Ask when a reset link expires and check the cited passage. The demo extracts lines from text in your tab. Run locally to search PDF and Word documents.',
-    '询问密码重置链接何时过期，点击引用核对原文。在线版在当前标签页抽取文本，本机服务还支持文字型 PDF 和 DOCX。'],
+    'Compare four retrieval methods on 16 queries. Change the cutoff, inspect a miss, then follow a citation in the document library.',
+    '在 16 条问题上比较四种检索方案。调整返回条数，检查哪些答案被漏掉，再到文档库核对原文。'],
   ['tracedock', 'TraceDock', 'LLM observability', '模型调用监测', 'Python · FastAPI · SQLite',
-    'Which requests account for most of a model bill? Explore cost and latency on sample data, then run the collector locally to record usage without storing prompts.',
-    '哪些请求花费最高？在样例数据上对照费用和延迟，或在本机运行采集器，记录用量而不保存提示词。'],
+    'Which model has the slowest tail? Filter sample events by UTC range and compare P99 latency, error rate and cost for each model.',
+    '哪个模型的长尾请求最慢？选择 UTC 时间范围，按模型比较 P99 延迟、错误率和调用费用。'],
   ['neural-lab', 'NeuralLab', 'Neural network sandbox', '神经网络实验', 'JavaScript · Canvas · MLP',
     'Watch a classifier draw its decision boundary. Change the learning rate, train one step at a time and compare the predictions on held-out points.',
     '观察分类器如何画出决策边界。调整学习率、逐步训练，再查看模型对留出样本的预测表现。'],
@@ -19,11 +19,11 @@ const works = [
     'What happens when a worker disappears after claiming a job? Run a local simulation where a second worker takes over and the first worker’s late acknowledgement is rejected.',
     '进程领取任务后突然失联怎么办？在本地模拟第二个进程接管任务，再验证第一个进程迟到的确认被拒绝。'],
   ['ragcheck-local', 'RagCheck', 'Retrieval evaluation', '检索评测', 'Python · BM25 · JSONL',
-    'Compare two retrieval methods on labeled English and Chinese queries. Inspect misses to distinguish poor ordering from a complete vocabulary mismatch.',
-    '用中英文标注查询比较两种检索方法。逐条检查未命中的文档，区分排名靠后与完全没有共同词元。'],
+    'Compare ranking exports against a baseline. Set an acceptable drop in recall, MRR or nDCG, then inspect the queries that changed in an offline HTML report.',
+    '将多份排名与基线比较，为召回率、MRR 或 nDCG 设置允许下降的幅度，再打开离线报告逐条检查。'],
   ['dataforge', 'DataForge', 'Classification experiments', '分类实验', 'Python · pandas · scikit-learn',
-    'Do stable measurements give away a subject’s identity? Compare six synthetic holdouts, inspect the errors and train on a CSV locally.',
-    '稳定的测量值会不会泄露对象身份？对比六组合成数据实验，查看误判，也可以在本机用 CSV 训练模型。'],
+    'Switch from splitting visits to splitting people. Compare five-fold predictions on the same synthetic data, inspect group overlap and move the decision threshold.',
+    '从按访问记录划分切换到按人划分。对比同一批合成数据上的五折预测，查看对象重叠情况，调整分类阈值。'],
   ['splitprobe', 'SplitProbe', 'Data leakage audit', '数据泄漏检测', 'Python · 1-NN · CSV',
     'Can a model guess random labels? Hold the test subjects fixed and switch the training population to see how subject overlap can inflate accuracy on synthetic data.',
     '模型为什么能猜中随机标签？在合成数据上固定测试对象、替换训练人群，观察人员重叠怎样使准确率虚高。']
@@ -106,7 +106,7 @@ function showProject() {
   $('description').textContent = zh?zhDescription:enDescription;
   const live = ['flowpilot','ragforge','dataforge','tracedock','neural-lab','repo-canvas'].includes(repo);
   $('try').href = live ? `https://jusyind-afk.github.io/${repo}/` : `${url}/blob/main/README${zh?'.zh-CN':''}.md`;
-  if (repo==='ragforge') $('try').href += 'knowledge.html';
+  if (repo==='ragforge') $('try').href += 'evaluation.html';
   $('try').textContent = live ? (zh?'在线体验 ↗':'Open demo ↗') : (zh?'查看用法 ↗':'Read the guide ↗');
   $('code').href = url;
   $('code').textContent = zh?'项目源码 ↗':'Source code ↗';
